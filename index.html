@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b8584">
+<meta name="description" content="Consulte acordes de violão e explore campos harmônicos.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>Acordes — Violão</title>
+<style>
+:root{--teal:#0b8584;--teal-dark:#087675;--mint:#d1e9e8;--paper:#f7f8f7;--ink:#172323;--muted:#718181;--line:#b8d8d7;--white:#fff}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+button{font:inherit;border:0;cursor:pointer}
+.top{height:calc(68px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 18px 0;background:var(--teal);color:white;display:flex;align-items:center;justify-content:center;position:sticky;top:0;z-index:5}
+.top h1{font-size:21px;margin:0;font-weight:700}.top .info{position:absolute;right:20px;background:transparent;color:white;font-size:24px}
+main{max-width:680px;margin:0 auto;padding:24px 16px 32px}
+.panel{margin:12px 0 24px}.selector{display:flex;gap:2px;background:var(--mint);border-radius:9px;padding:2px;overflow:hidden}
+.selector button{flex:1;min-width:0;padding:12px 4px;background:transparent;color:var(--ink);font-size:16px;border-radius:8px}
+.selector button.active{background:var(--teal);color:#fff;font-weight:700}
+.selector.secondary button{padding:12px 4px;font-size:15px}.selector.secondary button.active{background:var(--teal)}
+.quality{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;background:var(--mint);padding:2px;border-radius:9px}
+.quality button{padding:12px 1px;background:transparent;color:#587171;font-size:14px;border-radius:7px}
+.quality button.active{background:var(--teal);color:#fff;font-weight:700}
+.section-label{font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:750;margin:0 0 8px 2px;text-transform:uppercase}
+.chord-head{display:flex;align-items:center;justify-content:space-between;margin:26px 0 8px}
+.chord-name{font-size:24px;font-weight:750;color:var(--teal)}
+.diagram-wrap{max-width:440px;margin:8px auto 0;padding:4px 0}
+.diagram{width:100%;height:auto;display:block}
+.diagram-hint{text-align:center;font-size:12px;color:var(--muted);margin-top:2px}
+.note-legend{display:flex;justify-content:center;gap:24px;color:var(--teal);font-size:13px;font-weight:650;margin:12px 0 4px}
+.tabbar{position:fixed;z-index:10;bottom:0;left:0;right:0;padding:8px 18px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e2e9e8;display:flex;justify-content:center;gap:12px}
+.tabbar button{flex:1;max-width:240px;background:transparent;color:#778484;border-radius:12px;padding:9px 8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:650}
+.tabbar button.active{background:#e4f2f1;color:var(--teal)}
+.tabbar svg{width:20px;height:20px}
+.card{background:#fff;border:1px solid #e1e9e8;border-radius:14px;padding:15px;margin:12px 0}
+.card h2{font-size:19px;margin:0 0 4px}.sub{font-size:12px;color:var(--muted)}
+.degree-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.degree{background:#edf5f4;border-radius:11px;padding:11px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:7px}.degree-top{display:flex;align-items:center;gap:9px}.degree-actions{display:flex;gap:5px;width:100%}.degree-actions button{flex:1;background:#fff;border-radius:7px;padding:7px 4px;color:var(--teal);font-size:13px;font-weight:700}.degree-actions button small{display:block;font-size:9px;color:var(--muted);font-weight:500}
+.degree .roman{font-size:11px;color:var(--muted);width:30px}.degree strong{font-size:19px;color:var(--teal);display:block}.degree small{font-size:11px;color:var(--muted)}
+.degree:active,.progression:active{transform:scale(.985)}
+.progression{width:100%;text-align:left;background:#f0f6f5;border-radius:10px;padding:12px;margin:7px 0;color:var(--ink)}
+.progression strong{display:block;font-size:17px;color:var(--teal);letter-spacing:.03em}.progression span{font-size:12px;color:var(--muted)}.prog-chords{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px}.prog-chords button{background:#fff;border:1px solid #d5e8e6;border-radius:7px;padding:6px 9px;color:var(--teal);font-weight:700}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tonic-title{font-size:23px;font-weight:760;margin:0;color:var(--teal)}
+.small-note{font-size:12px;color:var(--muted);line-height:1.45}
+.info-modal{position:fixed;inset:0;background:#0006;z-index:20;display:none;align-items:flex-end;justify-content:center;padding:18px}
+.info-modal.show{display:flex}.modal-box{background:#fff;border-radius:18px;padding:20px;max-width:460px;width:100%;line-height:1.5}.modal-box button{background:var(--teal);color:white;padding:10px 18px;border-radius:9px;margin-top:8px}
+@media(min-width:560px){main{padding-top:34px}.degree-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.degree{display:block}.degree .roman{display:block;margin-bottom:5px}}
+</style>
+</head>
+<body>
+<header class="top"><h1 id="topTitle">Acordes</h1><button class="info" id="infoBtn" aria-label="Informações">ⓘ</button></header>
+<main>
+<section id="chordsView">
+  <div class="panel">
+    <div class="section-label">Nota</div>
+    <div class="selector" id="naturalNotes"></div>
+    <div style="height:8px"></div>
+    <div class="selector secondary" id="accidentalNotes"></div>
+  </div>
+  <div class="panel">
+    <div class="section-label">Variação do acorde</div>
+    <div class="quality" id="qualities"></div>
+  </div>
+  <div class="chord-head"><div><div class="section-label">Diagrama do acorde</div><div class="chord-name" id="chordTitle">C</div></div><div class="sub" id="chordType">Maior</div></div>
+  <div class="diagram-wrap" id="diagramWrap"></div>
+  <div class="note-legend"><span>× Não tocar</span><span>○ Corda solta</span></div>
+  <p class="diagram-hint">Cordas da 6ª (grave) à 1ª (aguda), da esquerda para a direita.</p>
+</section>
+
+<section id="harmonyView" hidden>
+  <div class="card">
+    <div class="section-label">Escolha o tom maior</div>
+    <div class="selector" id="harmonyNotes"></div>
+    <div style="height:8px"></div>
+    <div class="selector secondary" id="harmonyAccidentals"></div>
+    <div style="margin-top:16px"><h2 class="tonic-title" id="harmonyTitle">Campo harmônico de C</h2><div class="sub">Escala maior · tríades e tétrades naturais</div></div>
+    <div class="degree-grid" id="degreeGrid"></div>
+  </div>
+  <div class="card">
+    <h2>Sugestões para compor</h2><div class="sub">Toque em uma sequência para consultar os acordes.</div>
+    <div id="progressions"></div>
+  </div>
+  <p class="small-note">As tríades são os acordes básicos de cada grau. As tétrades acrescentam a sétima diatônica. As sequências são sugestões; experimente mudar a ordem e o ritmo.</p>
+</section>
+</main>
+<nav class="tabbar">
+<button class="active" id="tabChords"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14M2 8h20M2 12h20M2 16h20"/></svg>Acordes</button>
+<button id="tabHarmony"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Campo harmônico</button>
+</nav>
+<div class="info-modal" id="infoModal"><div class="modal-box"><h2>Violão</h2><p>Biblioteca de acordes e consulta de campos harmônicos. Afinação padrão: E–A–D–G–B–E.</p><p class="small-note">Os diagramas mostram uma posição prática sugerida para cada acorde. A numeração indica os dedos da mão esquerda.</p><button id="closeInfo">Fechar</button></div></div>
+<script>
+const notes=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const natural=['C','D','E','F','G','A','B'];
+const qualities=[
+ {id:'maj',label:'maj',name:'Maior',ints:[0,4,7],suffix:''},
+ {id:'min',label:'min',name:'Menor',ints:[0,3,7],suffix:'m'},
+ {id:'5',label:'5',name:'Quinta',ints:[0,7],suffix:'5'},
+ {id:'7',label:'7',name:'Sétima',ints:[0,4,7,10],suffix:'7'},
+ {id:'maj7',label:'maj7',name:'Maior com sétima',ints:[0,4,7,11],suffix:'maj7'},
+ {id:'min7',label:'min7',name:'Menor com sétima',ints:[0,3,7,10],suffix:'m7'},
+ {id:'sus4',label:'sus4',name:'Suspenso 4',ints:[0,5,7],suffix:'sus4'},
+ {id:'dim',label:'dim',name:'Diminuto',ints:[0,3,6],suffix:'dim'},
+ {id:'m7b5',label:'m7♭5',name:'Meio diminuto',ints:[0,3,6,10],suffix:'m7(b5)'}
+];
+let root='C', quality='maj', harmonyRoot='C', activeTab='chords';
+const pc=n=>notes.indexOf(n);
+const chordName=(r,q)=>r+qualities.find(x=>x.id===q).suffix;
+function renderNoteSelectors(natId,accId,current,onPick){
+ const n=document.getElementById(natId), a=document.getElementById(accId);
+ n.innerHTML=natural.map(x=>`<button class="${x===current?'active':''}" data-note="${x}">${x}</button>`).join('');
+ const chrom=['C#','Eb','F#','Ab','Bb'];
+ a.innerHTML=chrom.map(x=>`<button class="${x===current?'active':''}" data-note="${x}">${x}</button>`).join('');
+ [n,a].forEach(el=>el.querySelectorAll('button').forEach(b=>b.onclick=()=>onPick(b.dataset.note)));
+}
+function getVoicing(r,q){
+ const target=qualities.find(x=>x.id===q).ints.map(v=>(pc(r)+v)%12);
+ const open=[4,9,2,7,11,4]; // E A D G B E
+ const opts=open.map((p)=>[-1,...Array.from({length:7},(_,i)=>i).filter(f=>target.includes((p+f)%12))]);
+ let best=null,bestScore=1e9;
+ function walk(i,arr){
+  if(i===6){
+   const frets=arr.filter(v=>v>0), played=arr.filter(v=>v>=0).length;
+   if(played<3||played>6)return;
+   const covered=new Set(arr.map((f,s)=>f<0?null:(open[s]+f)%12).filter(v=>v!==null));
+   if(!target.every(t=>covered.has(t)))return;
+   if(frets.length && Math.max(...frets)-Math.min(...frets)>4)return;
+   const min=frets.length?Math.min(...frets):0, max=frets.length?Math.max(...frets):0;
+   const span=max-min;
+   const score=(6-played)*5+frets.reduce((a,b)=>a+b,0)*.75+span*2+max*.35+(arr[0]===-1?1:0);
+   if(score<bestScore){bestScore=score;best={arr:[...arr],min,max};}
+   return;
+  }
+  for(const f of opts[i])walk(i+1,[...arr,f]);
+ }
+ walk(0,[]);
+ if(!best)return {arr:[-1,0,2,2,1,0],min:1,max:2};
+ return best;
+}
+function diagramSVG(r,q){
+ const v=getVoicing(r,q),arr=v.arr;
+ let fretted=arr.filter(x=>x>0),start=fretted.length&&Math.min(...fretted)>1?Math.min(...fretted)-1:1;
+ let max=Math.max(start+4,...fretted,5),width=330,height=300,left=48,right=282,top=48,bottom=252;
+ const dx=(right-left)/5,dy=(bottom-top)/5;
+ let s=`<svg class="diagram" viewBox="0 0 ${width} ${height}" role="img" aria-label="Diagrama de ${chordName(r,q)} com seis cordas">`;
+ s+=`<rect x="${left-9}" y="${top-12}" width="${right-left+18}" height="${bottom-top+24}" rx="12" fill="#e0eeee"/>`;
+ s+=`<rect x="${left-9}" y="${top-12}" width="${right-left+18}" height="12" rx="7" fill="#379e9b"/>`;
+ for(let i=0;i<6;i++){let x=left+i*dx;s+=`<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="#acd3d1" stroke-width="${i===0||i===5?5:3}"/>`;}
+ for(let j=0;j<=5;j++){let y=top+j*dy;s+=`<line x1="${left-8}" y1="${y}" x2="${right+8}" y2="${y}" stroke="${j===0&&start===1?'#0b8584':'#fff'}" stroke-width="${j===0&&start===1?5:2}"/>`;}
+ if(start>1)s+=`<text x="15" y="${top+dy*.65}" font-size="17" fill="#0b8584" font-weight="700">${start}</text>`;
+ for(let i=0;i<6;i++){
+  const x=left+i*dx,f=arr[i];
+  if(f<0)s+=`<path d="M${x-7} 15 L${x+7} 29 M${x+7} 15 L${x-7} 29" stroke="#0b8584" stroke-width="3" stroke-linecap="round"/>`;
+  else if(f===0)s+=`<circle cx="${x}" cy="22" r="10" fill="none" stroke="#0b8584" stroke-width="3"/>`;
+  else {
+   const y=top+(f-start+.5)*dy;
+   const same=arr.slice(0,i).filter(z=>z===f).length;
+   const finger= Math.min(4, [...new Set(fretted)].sort((a,b)=>a-b).indexOf(f)+1);
+   s+=`<circle cx="${x}" cy="${y}" r="14" fill="#0b8584" stroke="#0b8584" stroke-width="2"/><text x="${x}" y="${y+5}" font-size="15" text-anchor="middle" fill="#fff" font-weight="700">${finger}</text>`;
+  }
+ }
+ s+=`</svg>`;
+ return s;
+}
+function renderChord(){
+ renderNoteSelectors('naturalNotes','accidentalNotes',root,n=>{root=n;renderChord();});
+ document.getElementById('qualities').innerHTML=qualities.slice(0,7).map(x=>`<button class="${x.id===quality?'active':''}" data-q="${x.id}">${x.label}</button>`).join('');
+ document.querySelectorAll('#qualities button').forEach(b=>b.onclick=()=>{quality=b.dataset.q;renderChord();});
+ document.getElementById('chordTitle').textContent=chordName(root,quality);
+ document.getElementById('chordType').textContent=qualities.find(x=>x.id===quality).name;
+ document.getElementById('diagramWrap').innerHTML=diagramSVG(root,quality);
+}
+const roman=['I','ii','iii','IV','V','vi','vii°'];
+const triadSuffix=['','m','m','','','m','dim'];
+const seventhSuffix=['maj7','m7','m7','maj7','7','m7','m7(b5)'];
+const scaleSteps=[0,2,4,5,7,9,11];
+function harmonyData(r){
+ return scaleSteps.map((step,i)=>({roman:roman[i],root:notes[(pc(r)+step)%12],triad:notes[(pc(r)+step)%12]+triadSuffix[i],seventh:notes[(pc(r)+step)%12]+seventhSuffix[i],kind:['Maior','Menor','Menor','Maior','Maior','Menor','Diminuto'][i]}));
+}
+function renderHarmony(){
+ renderNoteSelectors('harmonyNotes','harmonyAccidentals',harmonyRoot,n=>{harmonyRoot=n;renderHarmony();});
+ document.getElementById('harmonyTitle').textContent='Campo harmônico de '+harmonyRoot;
+ const data=harmonyData(harmonyRoot);
+ document.getElementById('degreeGrid').innerHTML=data.map((d,i)=>`<div class="degree"><div class="degree-top"><span class="roman">${d.roman}</span><span><strong>${d.triad}</strong><small>${d.kind}</small></span></div><div class="degree-actions"><button data-i="${i}" data-kind="triad">${d.triad}<small>Tríade</small></button><button data-i="${i}" data-kind="seventh">${d.seventh}<small>Tétrade</small></button></div></div>`).join('');
+ document.querySelectorAll('.degree-actions button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const q=b.dataset.kind==='seventh'?['maj7','min7','min7','maj7','7','min7','m7b5'][i]:['maj','min','min','maj','maj','min','dim'][i];openChord(data[i].root,q);});
+ const patterns=[
+  ['Pop / romântica',[0,4,5,3]],
+  ['Emocionante',[5,3,0,4]],
+  ['Clássica',[0,3,4,0]],
+  ['Suave',[0,5,1,4]]
+ ];
+ document.getElementById('progressions').innerHTML=patterns.map(([label,ids])=>`<div class="progression"><span>${label}</span><div class="prog-chords">${ids.map(i=>`<button data-i="${i}">${data[i].triad}</button>`).join('')}</div></div>`).join('');
+ document.querySelectorAll('.prog-chords button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;openChord(data[i].root,['maj','min','min','maj','maj','min','dim'][i]);});
+}
+function openChord(r,q){root=r;quality=q;showTab('chords');renderChord();}
+function showTab(which){
+ activeTab=which;
+ document.getElementById('chordsView').hidden=which!=='chords';
+ document.getElementById('harmonyView').hidden=which!=='harmony';
+ document.getElementById('tabChords').classList.toggle('active',which==='chords');
+ document.getElementById('tabHarmony').classList.toggle('active',which==='harmony');
+ document.getElementById('topTitle').textContent=which==='chords'?'Acordes':'Campo harmônico';
+}
+document.getElementById('tabChords').onclick=()=>showTab('chords');
+document.getElementById('tabHarmony').onclick=()=>{showTab('harmony');renderHarmony();};
+document.getElementById('infoBtn').onclick=()=>document.getElementById('infoModal').classList.add('show');
+document.getElementById('closeInfo').onclick=()=>document.getElementById('infoModal').classList.remove('show');
+renderChord();
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body></html>
